@@ -1,0 +1,549 @@
+<!doctype html>
+<!--
+  index.html
+  Romantic, minimalist birthday website (single-file HTML — inline CSS + JS).
+  PLACEHOLDERS:
+    - HERO MESSAGE: Replace the text inside <h1 class="hero-title"> and <p class="hero-sub">.
+    - GALLERY IMAGES: Put your 20 designs at images/design01.jpg ... images/design20.jpg
+    - SCRAPBOOK SLIDES: Each slide contains a .slide-content div (placeholders are present)
+    - EXTRA SECTION: There is a commented block near <!-- EXTRA SECTION --> to enable later.
+
+  Quick hosting note:
+    - To host on GitHub Pages: create a new repo, push this file as index.html to the repo root, then enable Pages in repo settings.
+    - Recommended image format: WebP or optimized JPEGs sized appropriately (e.g., 1600px max for large images).
+-->
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — [Her Name]</title>
+
+  <!-- Google Fonts (serif + sans) -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* --------- Palette & base --------- */
+    :root{
+      --bg:#0f0b0c;            /* very dark (near black) */
+      --ivory:#f9f6f3;         /* light text */
+      --accent:#b86b6b;       /* soft rose/gold-ish accent */
+      --muted:#cdbdbd;        /* muted text */
+      --glass: rgba(255,255,255,0.04);
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg) 0%, #12090a 100%);
+      color:var(--ivory);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Layout container */
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+
+    /* --------- Header / Nav --------- */
+    header.site-header{
+      position:fixed;left:0;right:0;top:0;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(12,8,9,0.55), rgba(12,8,9,0.15));
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      z-index:60;
+    }
+    .nav-inner{height:64px;display:flex;align-items:center;justify-content:space-between;max-width:var(--max-width);margin:0 auto;padding:0 20px;}
+    .brand{font-family:"Playfair Display", serif;font-size:1.05rem;letter-spacing:0.02em;color:var(--ivory)}
+    .brand small{display:block;font-size:0.72rem;color:var(--muted);font-weight:300;margin-top:2px}
+    nav.menu{display:flex;gap:18px}
+    nav.menu a{font-weight:500;font-size:0.95rem;color:var(--muted);padding:8px 6px;border-radius:6px;transition:all .18s ease}
+    nav.menu a:hover{color:var(--ivory);transform:translateY(-2px)}
+    .cta{padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,var(--accent),#d48a8a);color:var(--ivory);font-weight:600}
+
+    /* --------- Hero --------- */
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      padding-top:64px;
+      overflow:hidden;
+    }
+    .hero .hero-inner{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;text-align:center;padding:90px 20px 120px}
+    .hero-title{
+      font-family:"Playfair Display", serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      letter-spacing:0.01em;
+      margin:0;
+      color:var(--ivory);
+      max-width:900px;
+      margin-left:auto;margin-right:auto;
+    }
+    .hero-sub{
+      color:var(--muted);font-size:1.06rem;margin:8px 0 0;max-width:800px;margin-left:auto;margin-right:auto;
+    }
+
+    /* Decorative soft shapes (behind content) */
+    .orb{
+      position:absolute;
+      filter: blur(64px);
+      opacity:0.14;
+      transform:translateZ(0);
+      pointer-events:none;
+    }
+    .orb.orb-left{left:-6%;top:10%;width:420px;height:420px;background:radial-gradient(circle at 30% 30%, #b86b6b, transparent 60%);}
+    .orb.orb-right{right:-6%;bottom:5%;width:520px;height:520px;background:radial-gradient(circle at 60% 60%, #6b506b55, transparent 60%);}
+
+    /* --------- Sections --------- */
+    section{padding:72px 0}
+    .section-title{font-family:"Playfair Display", serif;font-size:1.6rem;margin-bottom:18px;color:var(--ivory)}
+    .section-sub{color:var(--muted);max-width:850px;margin-bottom:26px}
+
+    /* --------- Gallery (20 designs) --------- */
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+      align-items:start;
+    }
+    .thumb{
+      background:var(--glass);
+      border-radius:12px;
+      overflow:hidden;
+      padding:6px;
+      transition:transform .22s cubic-bezier(.2,.9,.25,1), box-shadow .22s;
+      will-change: transform;
+      cursor:zoom-in;
+    }
+    .thumb:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 8px 30px rgba(0,0,0,0.6)}
+    .thumb img{display:block;width:100%;height:220px;object-fit:cover;border-radius:8px}
+
+    /* lightbox modal */
+    .lightbox{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);z-index:120;padding:30px;
+    }
+    .lightbox.open{display:flex}
+    .lightbox-inner{max-width:1200px;width:100%;border-radius:12px;overflow:hidden;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))}
+    .lightbox img{width:100%;height:auto;display:block}
+    .lightbox .close{position:absolute;top:20px;right:22px;font-size:1.1rem;color:var(--ivory);cursor:pointer}
+
+    /* --------- Scrapbook slider (animated) --------- */
+    .slider-wrap{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px}
+    .slider{
+      display:flex;gap:18px;will-change:transform;
+      transform:translateZ(0);
+      padding:18px;
+    }
+    .slide{
+      min-width:480px;flex:0 0 480px;border-radius:12px;overflow:hidden;background:#0b0808;border:1px solid rgba(255,255,255,0.03);
+      box-shadow:0 10px 35px rgba(0,0,0,0.6);position:relative;
+    }
+    .slide img{width:100%;height:280px;object-fit:cover;display:block}
+    .slide .slide-content{padding:16px;color:var(--muted)}
+    .slider-controls{position:absolute;top:50%;left:10px;right:10px;display:flex;justify-content:space-between;transform:translateY(-50%)}
+    .slider-controls button{background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.04);color:var(--ivory);padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    /* tiny captions under gallery */
+    .caption{font-size:0.95rem;color:var(--muted);margin-top:8px}
+
+    /* footer */
+    footer{padding:36px 0;color:var(--muted);text-align:center;border-top:1px solid rgba(255,255,255,0.02)}
+
+    /* responsive */
+    @media (max-width:1100px){
+      .gallery-grid{grid-template-columns:repeat(3,1fr)}
+      .slide{min-width:380px;flex:0 0 380px}
+    }
+    @media (max-width:800px){
+      nav.menu{display:none}
+      .hero .hero-inner{padding:80px 16px}
+      .gallery-grid{grid-template-columns:repeat(2,1fr)}
+      .slide{min-width:300px;flex:0 0 300px}
+    }
+    @media (max-width:480px){
+      .hero-title{font-size:1.6rem}
+      .gallery-grid{grid-template-columns:repeat(1,1fr)}
+      section{padding:48px 0}
+      .slider{gap:12px}
+      /* Mobile: reduce shadows / animations for battery */
+      .thumb:hover{transform:none;box-shadow:none}
+    }
+
+    /* Accessibility focus */
+    a:focus,button:focus{outline:2px dashed var(--accent);outline-offset:3px}
+  </style>
+</head>
+<body>
+
+  <!-- Decorative background orbs -->
+  <div class="orb orb-left" aria-hidden="true"></div>
+  <div class="orb orb-right" aria-hidden="true"></div>
+
+  <!-- Header / Nav -->
+  <header class="site-header" role="banner">
+    <div class="nav-inner">
+      <div class="brand">
+        [Her Name]
+        <small>Happy Birthday</small>
+      </div>
+      <nav class="menu" role="navigation" aria-label="Main">
+        <a href="#home">Home</a>
+        <a href="#designs">Designs</a>
+        <a href="#scrapbook">Scrapbook</a>
+        <a href="#messages" class="cta">Leave a Wish</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- HERO / HOME -->
+    <section id="home" class="hero" role="region" aria-label="Home">
+      <div class="hero-inner container">
+        <!-- HERO title & sub (placeholders) -->
+        <h1 class="hero-title">[YOUR CONGRATULATORY MESSAGE GOES HERE — replace this placeholder]</h1>
+        <p class="hero-sub">[A short subtitle / date or a tiny note — replace when ready]</p>
+      </div>
+    </section>
+
+    <!-- DESIGNS / GALLERY -->
+    <section id="designs" role="region" aria-label="Designs">
+      <div class="container">
+        <h2 class="section-title">Landscape Designs</h2>
+        <p class="section-sub">A collection of 20 landscapes crafted especially for you. Click any image to view it larger.</p>
+
+        <div class="gallery-grid" id="gallery">
+          <!-- 20 placeholder thumbnails -->
+          <!-- Replace images/design01.jpg ... images/design20.jpg with your actual images -->
+          <div class="thumb" data-index="1"><img src="images/design01.jpg" alt="Design 01"><div class="caption">Design 01</div></div>
+          <div class="thumb" data-index="2"><img src="images/design02.jpg" alt="Design 02"><div class="caption">Design 02</div></div>
+          <div class="thumb" data-index="3"><img src="images/design03.jpg" alt="Design 03"><div class="caption">Design 03</div></div>
+          <div class="thumb" data-index="4"><img src="images/design04.jpg" alt="Design 04"><div class="caption">Design 04</div></div>
+          <div class="thumb" data-index="5"><img src="images/design05.jpg" alt="Design 05"><div class="caption">Design 05</div></div>
+          <div class="thumb" data-index="6"><img src="images/design06.jpg" alt="Design 06"><div class="caption">Design 06</div></div>
+          <div class="thumb" data-index="7"><img src="images/design07.jpg" alt="Design 07"><div class="caption">Design 07</div></div>
+          <div class="thumb" data-index="8"><img src="images/design08.jpg" alt="Design 08"><div class="caption">Design 08</div></div>
+          <div class="thumb" data-index="9"><img src="images/design09.jpg" alt="Design 09"><div class="caption">Design 09</div></div>
+          <div class="thumb" data-index="10"><img src="images/design10.jpg" alt="Design 10"><div class="caption">Design 10</div></div>
+          <div class="thumb" data-index="11"><img src="images/design11.jpg" alt="Design 11"><div class="caption">Design 11</div></div>
+          <div class="thumb" data-index="12"><img src="images/design12.jpg" alt="Design 12"><div class="caption">Design 12</div></div>
+          <div class="thumb" data-index="13"><img src="images/design13.jpg" alt="Design 13"><div class="caption">Design 13</div></div>
+          <div class="thumb" data-index="14"><img src="images/design14.jpg" alt="Design 14"><div class="caption">Design 14</div></div>
+          <div class="thumb" data-index="15"><img src="images/design15.jpg" alt="Design 15"><div class="caption">Design 15</div></div>
+          <div class="thumb" data-index="16"><img src="images/design16.jpg" alt="Design 16"><div class="caption">Design 16</div></div>
+          <div class="thumb" data-index="17"><img src="images/design17.jpg" alt="Design 17"><div class="caption">Design 17</div></div>
+          <div class="thumb" data-index="18"><img src="images/design18.jpg" alt="Design 18"><div class="caption">Design 18</div></div>
+          <div class="thumb" data-index="19"><img src="images/design19.jpg" alt="Design 19"><div class="caption">Design 19</div></div>
+          <div class="thumb" data-index="20"><img src="images/design20.jpg" alt="Design 20"><div class="caption">Design 20</div></div>
+        </div>
+      </div>
+
+      <!-- lightbox (shared for all thumbs) -->
+      <div class="lightbox" id="lightbox" aria-hidden="true">
+        <div class="lightbox-inner" role="dialog" aria-modal="true">
+          <div style="position:relative;">
+            <button class="close" id="lb-close" aria-label="Close">✕</button>
+            <img id="lb-image" src="" alt="Large view">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCRAPBOOK (animated slider) -->
+    <section id="scrapbook" role="region" aria-label="Scrapbook">
+      <div class="container">
+        <h2 class="section-title">Scrapbook</h2>
+        <p class="section-sub">A tactile ribbon of memories — drag, click arrows, or use keyboard arrows to move.</p>
+
+        <div class="slider-wrap" id="sliderWrap" aria-roledescription="carousel">
+          <div class="slider" id="slider">
+            <!-- Slides: replace placeholder img/text .slide-content with real memories -->
+            <div class="slide">
+              <img src="images/design01.jpg" alt="Slide 1">
+              <div class="slide-content">
+                <strong style="color:var(--ivory)">Memory Title 1</strong>
+                <p class="caption">Short note or quote for slide 1 — replace this placeholder.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="images/design02.jpg" alt="Slide 2">
+              <div class="slide-content">
+                <strong style="color:var(--ivory)">Memory Title 2</strong>
+                <p class="caption">Short note or quote for slide 2 — replace this placeholder.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="images/design03.jpg" alt="Slide 3">
+              <div class="slide-content">
+                <strong style="color:var(--ivory)">Memory Title 3</strong>
+                <p class="caption">Short note or quote for slide 3 — replace this placeholder.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="images/design04.jpg" alt="Slide 4">
+              <div class="slide-content">
+                <strong style="color:var(--ivory)">Memory Title 4</strong>
+                <p class="caption">Short note or quote for slide 4 — replace this placeholder.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="images/design05.jpg" alt="Slide 5">
+              <div class="slide-content">
+                <strong style="color:var(--ivory)">Memory Title 5</strong>
+                <p class="caption">Short note or quote for slide 5 — replace this placeholder.</p>
+              </div>
+            </div>
+            <!-- Duplicate some slides to ensure smooth continuous feel; add or remove slides as you like -->
+          </div>
+
+          <div class="slider-controls" aria-hidden="false">
+            <button id="prevBtn" aria-label="Previous">◀</button>
+            <button id="nextBtn" aria-label="Next">▶</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- MESSAGES (simple guest wishes form) -->
+    <section id="messages" role="region" aria-label="Messages">
+      <div class="container">
+        <h2 class="section-title">Leave a Wish</h2>
+        <p class="section-sub">Write a short message for her — these won't go to a server in this local version, but you can copy saved messages manually.</p>
+
+        <form id="wishForm" style="max-width:760px;margin:12px auto 0;display:flex;flex-direction:column;gap:10px;">
+          <input id="wishName" placeholder="Your name" style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--ivory)">
+          <textarea id="wishText" placeholder="Your message..." rows="6" style="padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--ivory)"></textarea>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="submit" class="cta">Save Message</button>
+            <small style="color:var(--muted)">Messages are stored in your browser (localStorage) in this local copy.</small>
+          </div>
+        </form>
+
+        <div id="savedMessages" style="max-width:760px;margin:20px auto 0"></div>
+      </div>
+    </section>
+
+    <!-- EXTRA SECTION placeholder (for later) -->
+    <!--
+    <section id="extra" role="region" aria-label="Extra">
+      <div class="container">
+        <h2 class="section-title">[Extra Section — Add here later]</h2>
+        <p class="section-sub">You told me you'd add one more section — put content here and uncomment or paste it.</p>
+      </div>
+    </section>
+    -->
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-direction:column">
+        <div style="font-family:'Playfair Display', serif;">Made with ♥</div>
+        <div style="font-size:.85rem;color:var(--muted)">Replace placeholders with your final message, images & captions.</div>
+        <div style="margin-top:8px;color:var(--muted);font-size:.85rem">&copy; <span id="year"></span> [Your Name]</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ----------------------
+    // Utility & initializers
+    // ----------------------
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Lightbox gallery
+    (function(){
+      const thumbs = document.querySelectorAll('.thumb');
+      const lightbox = document.getElementById('lightbox');
+      const lbImage = document.getElementById('lb-image');
+      const lbClose = document.getElementById('lb-close');
+
+      thumbs.forEach(t => {
+        t.addEventListener('click', () => {
+          const idx = t.getAttribute('data-index').padStart(2,'0');
+          const src = 'images/design' + idx + '.jpg';
+          lbImage.src = src;
+          lbImage.alt = t.querySelector('img').alt || 'Design';
+          lightbox.classList.add('open');
+          lightbox.setAttribute('aria-hidden','false');
+        });
+      });
+      lbClose.addEventListener('click', closeLB);
+      lightbox.addEventListener('click', (e)=>{ if(e.target===lightbox) closeLB(); });
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeLB(); });
+
+      function closeLB(){
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden','true');
+        lbImage.src = '';
+      }
+    })();
+
+    // ----------------------
+    // Simple wish saver (localStorage)
+    // ----------------------
+    (function(){
+      const form = document.getElementById('wishForm');
+      const savedBox = document.getElementById('savedMessages');
+      const LS_KEY = 'hb_wishes_v1';
+
+      function render(){
+        const raw = localStorage.getItem(LS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if(!arr.length){ savedBox.innerHTML = '<p style="color:var(--muted)">No saved messages yet.</p>'; return; }
+        savedBox.innerHTML = arr.map(m=>`
+          <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;margin-bottom:10px">
+            <strong style="color:var(--ivory)">${escapeHtml(m.name || 'Anonymous')}</strong>
+            <div style="color:var(--muted);margin-top:6px">${escapeHtml(m.text)}</div>
+            <div style="margin-top:8px;font-size:0.85rem;color:var(--muted)">${new Date(m.t).toLocaleString()}</div>
+          </div>
+        `).join('');
+      }
+
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const name = document.getElementById('wishName').value.trim();
+        const text = document.getElementById('wishText').value.trim();
+        if(!text) return alert('Please write a short message first.');
+        const raw = localStorage.getItem(LS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        arr.unshift({name, text, t: Date.now()});
+        localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0,50))); // keep latest 50
+        form.reset();
+        render();
+      });
+
+      function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+      render();
+    })();
+
+    // ----------------------
+    // High-performance slider (rAF) - desktop optimized
+    // - Uses requestAnimationFrame for smooth continuous scrolling
+    // - On small screens or touch devices, we provide a discrete slide view and simpler transitions
+    // ----------------------
+    (function(){
+      const slider = document.getElementById('slider');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const wrap = document.getElementById('sliderWrap');
+
+      let isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 1;
+      let isSmall = window.innerWidth <= 800;
+      const heavyMode = !isTouch && !isSmall; // desktop heavy-smooth
+      // If heavyMode: enable continuous inertial scroll via rAF; else use discrete transforms.
+
+      // duplicate slides a little to create a seamless feel (if heavy)
+      if(heavyMode){
+        // clone initial slides to the end to avoid blank space when looping
+        const slides = Array.from(slider.children);
+        slides.slice(0, slides.length).forEach(n => slider.appendChild(n.cloneNode(true)));
+      }
+
+      let pos = 0;                    // current transform X
+      let speed = 0;                  // px per frame (adjusted)
+      const baseSpeed = heavyMode ? 0.7 : 0.0; // desktop subtle drift
+      let rafId = null;
+
+      function animate(){
+        // clamp & loop behavior
+        if(heavyMode){
+          pos -= baseSpeed + speed;
+          // seamless loop when passed half width
+          const totalW = slider.scrollWidth;
+          if(Math.abs(pos) >= totalW/2) pos = 0;
+          slider.style.transform = `translate3d(${pos}px,0,0)`;
+          // friction on speed
+          speed *= 0.95;
+          rafId = requestAnimationFrame(animate);
+        }
+      }
+
+      function start(){
+        if(heavyMode && !rafId){
+          rafId = requestAnimationFrame(animate);
+        }
+      }
+      function stop(){
+        if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+      }
+
+      // Controls
+      prevBtn.addEventListener('click', ()=>{ manualScroll(1); });
+      nextBtn.addEventListener('click', ()=>{ manualScroll(-1); });
+
+      // keyboard
+      document.addEventListener('keydown', (e)=>{ if(e.key==='ArrowLeft') manualScroll(1); if(e.key==='ArrowRight') manualScroll(-1); });
+
+      // mouse wheel (desktop) — nudge speed for smoothness
+      wrap.addEventListener('wheel', (e)=>{
+        if(!heavyMode) return;
+        e.preventDefault();
+        const delta = Math.sign(e.deltaY);
+        speed += delta * 6; // increase nudge
+      }, {passive:false});
+
+      // drag to scroll (desktop & touch)
+      let down = false, startX = 0, lastX = 0;
+      wrap.addEventListener('pointerdown', (e)=>{
+        down = true; startX = e.clientX; lastX = startX;
+        wrap.setPointerCapture(e.pointerId);
+        stop(); // pause rAF while dragging
+      });
+      wrap.addEventListener('pointermove', (e)=>{
+        if(!down) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        pos += dx; // move transform directly
+        slider.style.transform = `translate3d(${pos}px,0,0)`;
+      });
+      wrap.addEventListener('pointerup', (e)=>{
+        down = false;
+        // inertia: set speed based on last movement
+        speed = -((e.clientX - startX)/8);
+        start(); // resume rAF
+      });
+      wrap.addEventListener('pointercancel', ()=>{ down=false; start(); });
+
+      // For non-heavy mode: simple discrete slide movement
+      function manualScroll(dir){
+        if(heavyMode){
+          speed += dir * 18; // nudge stronger
+        } else {
+          // discrete: translate by one slide width
+          const slide = slider.querySelector('.slide');
+          if(!slide) return;
+          const w = slide.getBoundingClientRect().width + 18; // include gap
+          // compute current transform
+          const style = window.getComputedStyle(slider);
+          const matrix = new DOMMatrixReadOnly(style.transform);
+          let curX = matrix.m41;
+          let target = curX + (dir * w);
+          slider.style.transition = 'transform 420ms cubic-bezier(.2,.9,.25,1)';
+          slider.style.transform = `translate3d(${target}px,0,0)`;
+          setTimeout(()=> slider.style.transition = '', 450);
+        }
+      }
+
+      // Start heavy animation if applicable
+      start();
+
+      // Clean on unload
+      window.addEventListener('beforeunload', ()=>{ stop(); });
+
+    })();
+
+    // End of scripts
+  </script>
+</body>
+</html>
